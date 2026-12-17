@@ -1,33 +1,39 @@
+<!-- 顾问编辑模式：仅顾问点击“顾问编辑”时可见，编辑进度、原件摘录与顾问底分不出现在客户阅读页和导出 PDF -->
 <view class="sheet pad local-summary">
- <view class="line"><text class="mini-title">{{editing?'核对客户资料':'本机报告 · 已填写 '+identified+' / 9 项'}}</text><text class="head-link" bindtap="original">打开原件 ›</text></view>
- <view class="note">{{!r.source.hasText?'未提取到可用文字。可粘贴原文或手动填写，扫描件需先识别文字。':'请核对姓名、预算及小区。候选项可能含原文举例，未确认的项目请留空。'}}</view>
- <block wx:if="{{editing}}">
-  <view wx:if="{{r.source.sample}}" class="head-link" bindtap="showSource">{{sourceOpen?'收起':'查看'}}原文摘录</view>
-  <text wx:if="{{sourceOpen}}" selectable class="note local-text">{{r.source.sample}}</text>
-  <textarea class="local-input" auto-height maxlength="12000" placeholder="可粘贴多行文字，例如：预算：800万，家庭结构：三口之家" value="{{paste}}" bindinput="pasteInput"/>
-  <button class="action outline" bindtap="applyPaste">从文字补充空白项</button>
-  <view class="local-field" wx:for="{{localFields}}" wx:key="key">
-   <view class="eyebrow">{{item.label}}</view>
-   <textarea auto-height class="local-input" maxlength="650" value="{{item.value}}" data-i="{{index}}" bindinput="updateField" placeholder="{{item.key==='budget'||item.key==='cash'?'按万元填写，如 500万':item.key==='routes'?'按优先顺序填写，多个板块用顿号分隔':'待补充'}}"/>
-  </view>
- </block>
+ <view class="line">
+  <text class="mini-title">顾问核对 · 已识别 {{identified}} / {{totalFields}} 项</text>
+  <text class="head-link" bindtap="original">打开原件 ›</text>
+ </view>
+ <view class="note {{!r.source.hasText?'attention':''}}">{{r.source.notice||(!r.source.hasText?'未提取到可用文字。可粘贴原文或手动填写，扫描件需先识别文字。':'请核对现金、总价上限、贷款状态、路线及学区。未确认项目请留空，严禁编造数据。')}}</view>
+ <view class="line advisor-tools">
+  <text wx:if="{{r.source.sample}}" class="head-link" bindtap="showSource">{{sourceOpen?'收起':'查看'}}原文摘录</text>
+  <text class="head-link" bindtap="regenerateLocal">重新从原件提取</text>
+ </view>
+ <text wx:if="{{sourceOpen}}" selectable class="note local-text source-box">{{r.source.sample}}</text>
+ <view wx:if="{{financeView && financeView.conflicts.length}}" class="conflict-box">
+  <view class="eyebrow attention">检测到原稿冲突（请核实后修正下方字段）</view>
+  <view class="note attention" wx:for="{{financeView.conflicts}}" wx:key="field">· {{item.note}}</view>
+ </view>
+ <textarea class="local-input" auto-height maxlength="12000" placeholder="可粘贴多行文字，例如：现金430万，总价上限680万，月供上限1.8万，路线A：..." value="{{paste}}" bindinput="pasteInput"/>
+ <button class="action outline" bindtap="applyPaste">从文字补充空白项</button>
+
+ <view class="local-field" wx:for="{{localFields}}" wx:key="key">
+  <view class="eyebrow">{{item.label}}</view>
+  <textarea auto-height class="local-input" maxlength="1200" value="{{item.value}}" data-i="{{index}}" bindinput="updateField" placeholder="{{item.key==='budget'||item.key==='cash'?'按万元填写，如 680万':item.key==='monthlyCap'?'如 18000元':item.key==='routes'?'多路线请按行填写：路线A：...\\n路线B：...':'待补充'}}"/>
+ </view>
 </view>
-<block wx:if="{{!editing}}">
- <view wx:for="{{r.sections}}" wx:key="index">
-  <view class="section-head"><view class="heading"><text>0{{index+1}}</text>{{item[0]}}</view></view>
-  <view class="sheet pad local-text">{{item[1]}}</view>
- </view>
- <view class="section-head"><view class="heading"><text>05</text>路线权衡</view></view>
- <view class="sheet pad">
-  <view class="note">{{r.routes.length?'取前 5 个候选板块或小区。按 0–100 分填写各项评价，填齐后按权重排序。':'在编辑中填入候选路线或小区即可对比。'}}</view>
-  <view wx:for="{{ranks}}" wx:key="id" class="line local-field"><text>{{item.label}} · {{item.title}}</text><text class="eyebrow">{{item.scoreText}} 分</text></view>
-  <block wx:if="{{r.routes.length}}">
-   <view wx:for="{{r.routes}}" wx:key="id" class="local-field">{{item.id}}　{{item.title}}</view>
-   <view wx:for="{{dimensions}}" wx:for-index="j" wx:key="*this" class="local-field">
-    <view class="line"><text>{{item}}</text><text class="small">权重 {{weights[j]}}</text></view>
-    <slider min="0" max="100" value="{{weights[j]}}" data-i="{{j}}" bindchange="weightLocal" activeColor="#1B365D" block-size="18"/>
-    <view class="line"><view class="local-score" wx:for="{{r.routes}}" wx:for-index="i" wx:for-item="t" wx:key="id">{{t.id}}<input type="number" maxlength="3" data-i="{{i}}" data-j="{{j}}" value="{{t.scores[j]===null?'':t.scores[j]}}" bindblur="scoreLocal" placeholder="评分"/></view></view>
+
+<view wx:if="{{r.routes && r.routes.length>=2}}" class="sheet pad local-summary">
+ <view class="mini-title">顾问五维底分（仅多路线可用）</view>
+ <view class="note">按 0–100 填写各路线客观评估分；留空代表待评，绝不按 0 分计。填齐后客户阅读页将开启偏好权重排序。</view>
+ <view wx:for="{{r.routes}}" wx:key="id" class="local-field strong">{{item.id}}　{{item.title}}</view>
+ <view wx:for="{{dimensions}}" wx:for-index="j" wx:key="*this" class="local-field">
+  <view class="line"><text>{{item}}</text><text class="small">0–100 分</text></view>
+  <view class="line score-inputs">
+   <view class="local-score" wx:for="{{r.routes}}" wx:for-index="i" wx:for-item="t" wx:key="id">
+    <text>{{t.id}}</text>
+    <input type="number" maxlength="3" data-i="{{i}}" data-j="{{j}}" value="{{t.scores[j]===null?'':t.scores[j]}}" bindblur="scoreLocal" placeholder="待评"/>
    </view>
-  </block>
+  </view>
  </view>
-</block>
+</view>

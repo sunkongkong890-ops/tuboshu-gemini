@@ -12,12 +12,20 @@
   <view wx:for="{{matching}}" wx:key="id" class="sheet file-card">
    <view class="file-open" data-id="{{item.id}}" bindtap="generateFile" role="button" hover-class="pressed">
     <text class="file-ext">{{item.format}}</text>
-    <view class="file-name"><view>{{item.reportTitle||item.name}}</view><view wx:if="{{item.reportTitle}}" class="small">{{item.name}}</view><view class="small">{{item.stamp}}　{{item.size}}</view></view>
+    <view class="file-name">
+     <view>{{item.reportTitle||item.name}}</view>
+     <view class="file-tags">
+      <text class="file-tag mode">{{item.modeLabel}}</text>
+      <text class="file-tag {{item.statusTone}}">{{item.statusTag}}</text>
+     </view>
+     <view wx:if="{{item.reportTitle}}" class="small">{{item.name}}</view>
+     <view class="small">{{item.stamp}}　{{item.size}}</view>
+    </view>
    </view>
    <view class="line file-actions">
     <button class="file-delete" bindtap="removeFile" data-id="{{item.id}}">移除</button>
     <button class="file-view" bindtap="openFile" data-id="{{item.id}}">打开原件</button>
-    <button class="generate-file fill" bindtap="generateFile" data-id="{{item.id}}">{{item.reportTitle?'查看报告':'生成报告'}}　›</button>
+    <button class="generate-file fill" bindtap="generateFile" data-id="{{item.id}}">{{item.hasReport?'查看报告':'生成报告'}}　›</button>
    </view>
   </view>
  </block>
