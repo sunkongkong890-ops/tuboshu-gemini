@@ -22,3 +22,10 @@
 .file-actions .file-delete{font-weight:400;color:#6B7280;min-width:90rpx;justify-content:flex-start}
 
 .file-actions .generate-file{padding:0 24rpx;min-height:66rpx;border-radius:12rpx;background:#1B365D;color:white}
+
+.file-tags{display:flex;flex-wrap:wrap;gap:10rpx;margin-top:8rpx}
+.file-tag{font-size:20rpx;font-weight:600;padding:4rpx 12rpx;border-radius:999rpx;line-height:1.4}
+.file-tag.mode{background:#eef3f8;color:#1B365D}
+.file-tag.ok{background:#e8f5f1;color:#0F766E}
+.file-tag.warn{background:#fef2eb;color:#C2410C}
+.file-tag.muted{background:#f3efe9;color:#646c76}

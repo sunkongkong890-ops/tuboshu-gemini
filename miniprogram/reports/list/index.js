@@ -2,13 +2,26 @@ const imported=require('../imported')
 const files=require('../local-files')
 const share=require('../sharing')
 const toast=title=>wx.showToast({title,icon:'none'})
+function summarizeStatus(report){
+ if(!report)return {hasReport:false,modeLabel:'待生成',statusTag:'待生成',statusTone:'muted'}
+ const parsed=report.parsed||{}
+ const routes=Array.isArray(report.routes)?report.routes:[]
+ const scored=routes.length>=2&&routes.every(rt=>Array.isArray(rt?.scores)&&rt.scores.length===5&&rt.scores.every(n=>typeof n==='number'&&Number.isFinite(n)))
+ const modeLabel=routes.length>=2?(scored?'多路线已评分':'多路线待评分'):'单路线可行性'
+ const conflictCount=Array.isArray(parsed.conflicts)?parsed.conflicts.length:0
+ const missingCount=Array.isArray(parsed.missing)?parsed.missing.length:0
+ if(conflictCount)return {hasReport:true,modeLabel,statusTag:'冲突 '+conflictCount+' 项',statusTone:'warn'}
+ if(missingCount)return {hasReport:true,modeLabel,statusTag:'待补 '+missingCount+' 项',statusTone:'warn'}
+ return {hasReport:true,modeLabel,statusTag:'可直接查看',statusTone:'ok'}
+}
 function display(f){
  const date=new Date(f.createdAt)
  const pad=n=>String(n).padStart(2,'0')
  const stamp=[date.getFullYear(),pad(date.getMonth()+1),pad(date.getDate())].join('-')+' '+pad(date.getHours())+':'+pad(date.getMinutes())
  const size=f.size<1048576?Math.ceil(f.size/1024)+' KB':(f.size/1048576).toFixed(1)+' MB'
  const report=imported.read(f.id)
- return {id:f.id,name:f.name,reportTitle:report?.title||'',format:f.ext.toUpperCase(),stamp,size}
+ const meta=summarizeStatus(report)
+ return {id:f.id,name:f.name,reportTitle:report?.title||'',format:f.ext.toUpperCase(),stamp,size,...meta}
 }
 const reports=require('../data/index')
 const nav=require('../../utils/nav')
@@ -66,6 +79,8 @@ Page({
  async generateFile(e){
   if(this.data.importing)return
   const id=e.currentTarget.dataset.id
+  const cached=this.data.local.find(x=>x.id===id)
+  if(cached?.hasReport)return this.viewLocal(id)
   this.setData({importing:true})
   try{await imported.generate(id);this.refreshFiles();this.viewLocal(id)}
   catch(_){toast('请检查本机空间及原件后重试')}
@@ -90,7 +105,7 @@ Page({
  filter(e){this.search(e.detail.value)},
  search(query){
   const key=query.trim().toLowerCase()
-  this.setData({query,matching:this.data.local.filter(f=>(f.name+' '+f.reportTitle).toLowerCase().includes(key)),visible:items.filter(x=>(x.reportId+' '+x.title).toLowerCase().includes(key))})
+  this.setData({query,matching:this.data.local.filter(f=>(f.name+' '+f.reportTitle+' '+f.modeLabel+' '+f.statusTag).toLowerCase().includes(key)),visible:items.filter(x=>(x.reportId+' '+x.title).toLowerCase().includes(key))})
  },
  open(e){nav.go(path(e.currentTarget.dataset.id))},
  onShareAppMessage(e){
