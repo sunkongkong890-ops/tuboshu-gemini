@@ -1,0 +1,96 @@
+{
+  "pages": [
+    "pages/calendar/calendar",
+    "pages/market/market",
+    "pages/home/home",
+    "pages/detail/detail",
+    "pages/about/about",
+    "pages/region-compare/index",
+    "pages/articles/index",
+    "pages/community-deals/index",
+    "pages/community-deals-detail/index",
+    "pages/channels-digest/index"
+  ],
+  "subPackages": [
+    {"root":"reports","name":"reports","pages":["list/index","detail/index"]},
+    {"root":"notes","pages":["index","detail"]},
+    {
+      "root": "kanfang",
+      "name": "kanfang",
+      "pages": [
+        "pages/ask/ask",
+        "pages/research/index"
+      ]
+    },
+    {
+      "root": "property",
+      "name": "property",
+      "pages": [
+        "pages/home/index",
+        "pages/map/index",
+        "pages/detail/index",
+        "pages/workspace/index",
+        "pages/edit/index",
+        "pages/match/index",
+        "pages/community/index",
+        "pages/sandbox/index",
+        "pages/compare/index",
+        "pages/platform-inventory/index",
+        "pages/purchase-brain/index"
+      ]
+    },
+    {
+      "root": "school",
+      "name": "school",
+      "pages": [
+        "pages/lookup/index"
+      ]
+    },
+    {
+      "root": "community",
+      "name": "community",
+      "pages": [
+        "pages/feed/index",
+        "pages/thread/index",
+        "pages/compose/index",
+        "pages/profile/index",
+        "pages/moderation/index",
+        "pages/rules/index"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/home/home": {
+      "network": "all",
+      "packages": [
+        "kanfang"
+      ]
+    },
+    "pages/market/market": {
+      "network": "all",
+      "packages": [
+        "kanfang"
+      ]
+    }
+  },
+  "window": {
+    "navigationBarBackgroundColor": "#f5f2eb",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "土拨鼠",
+    "backgroundColor": "#f5f2eb",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": true,
+    "navigationStyle": "default"
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于选择和查看房源所属小区位置"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseLocation"
+  ]
+}

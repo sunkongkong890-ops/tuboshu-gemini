@@ -1,0 +1,38 @@
+<view class="report-shell library-page">
+ <view class="mast"><text>土拨鼠 · 置业咨询</text><text class="digits">SHANGHAI</text></view>
+ <view class="library-heading">专属置业决策报告</view>
+ <button class="import-button fill" bindtap="chooseFiles" loading="{{importing}}" disabled="{{importing}}" hover-class="pressed">
+  <text wx:if="{{!importing}}" class="plus">＋</text>{{importing?'正在生成报告':'导入并生成报告'}}
+ </button>
+ <view class="import-note">从微信选文件，自动提取文字并套用报告模板。扫描件及未识别内容可手动补充。</view>
+ <view wx:if="{{readError}}" class="file-error" bindtap="refreshFiles">本机文件读取失败，点此重试</view>
+ <input wx:if="{{local.length || items.length>1}}" class="search" placeholder="搜索文件名、客户或报告编号" value="{{query}}" bindinput="filter"/>
+ <block wx:if="{{matching.length}}">
+  <view class="line file-title"><text>本机报告 · {{matching.length}}</text><text class="small">仅保存在本机</text></view>
+  <view wx:for="{{matching}}" wx:key="id" class="sheet file-card">
+   <view class="file-open" data-id="{{item.id}}" bindtap="generateFile" role="button" hover-class="pressed">
+    <text class="file-ext">{{item.format}}</text>
+    <view class="file-name"><view>{{item.reportTitle||item.name}}</view><view wx:if="{{item.reportTitle}}" class="small">{{item.name}}</view><view class="small">{{item.stamp}}　{{item.size}}</view></view>
+   </view>
+   <view class="line file-actions">
+    <button class="file-delete" bindtap="removeFile" data-id="{{item.id}}">移除</button>
+    <button class="file-view" bindtap="openFile" data-id="{{item.id}}">打开原件</button>
+    <button class="generate-file fill" bindtap="generateFile" data-id="{{item.id}}">{{item.reportTitle?'查看报告':'生成报告'}}　›</button>
+   </view>
+  </view>
+ </block>
+ <view wx:if="{{visible.length}}" class="line file-title"><text>内置互动报告</text><text class="small">发送前请确认收件人</text></view>
+ <view wx:for="{{visible}}" wx:key="reportId" class="sheet library-entry">
+  <view bindtap="open" data-id="{{item.reportId}}" hover-class="pressed">
+   <view class="line"><text class="eyebrow digits">{{item.reportId}}</text><text class="small">{{item.date}}</text></view>
+   <view class="entry-title">{{item.title}}</view>
+   <view class="entry-topic">{{item.question}}</view>
+  </view>
+  <view class="line library-actions">
+   <button wx:if="{{nativeShare}}" class="action outline" open-type="share" data-id="{{item.reportId}}">转发给家人</button>
+   <button wx:else class="action outline make-poster" bindtap="shareImage" data-id="{{item.reportId}}">分享与导出</button>
+   <button class="action fill" bindtap="open" data-id="{{item.reportId}}">打开报告　›</button>
+  </view>
+ </view>
+ <view wx:if="{{!visible.length && !matching.length}}" class="sub">没有找到匹配的报告</view>
+</view>

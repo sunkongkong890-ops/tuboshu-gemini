@@ -1,0 +1,5 @@
+data/reports/*
+!data/reports/.gitkeep
+miniprogram/reports/data/catalog.js
+.env*
+node_modules/

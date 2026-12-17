@@ -1,0 +1,22 @@
+page{background:#FAF8F5;color:#1F2429}
+.report-shell,.report-shell view,.report-shell button{box-sizing:border-box}
+.report-shell{background:#FAF8F5;color:#1F2429;padding:20rpx 30rpx 100rpx;font-size:28rpx;line-height:1.55;min-height:100vh;overflow-wrap:break-word}
+.mast,.line{display:flex;align-items:center;justify-content:space-between}
+.mast{font-size:23rpx;letter-spacing:2rpx;color:#1B365D;padding:16rpx 0 26rpx;border-bottom:1rpx solid #DAD6D0;font-weight:600}
+.digits{font-family:"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.5rpx}
+.mast .digits{font-size:22rpx;letter-spacing:1rpx}
+.sheet,.booking{background:#FFFFFF;border:1rpx solid #EAE6DF;border-radius:24rpx}
+.pad{padding:30rpx}
+.strong,.mini-title{font-weight:650}
+.mini-title{font-size:31rpx;letter-spacing:.4rpx}
+.small,.note,.sub,.fact-note,.footer-note{color:#6B7280}
+.small{font-size:23rpx}
+.note,.fact-note,.footer-note{font-size:24rpx;line-height:1.65}
+.sub{font-size:26rpx;line-height:1.65}
+.eyebrow,.head-link,.progress-text{color:#1B365D;font-size:25rpx;font-weight:600}
+.report-shell button{display:flex;align-items:center;justify-content:center;padding:0;margin:0;min-width:0;width:auto;line-height:1.3;font-weight:600}
+.report-shell button::after{border:none}
+.report-shell .action{flex:1;border-radius:16rpx;min-height:86rpx;font-size:27rpx;padding:8rpx;white-space:nowrap}
+.outline{background:#FFF;border:1rpx solid #1B365D;color:#1B365D}
+.fill{background:#1B365D;color:#FFF}
+.report-shell .pressed,.report-shell button:active{opacity:.8}

@@ -1,0 +1,240 @@
+<view wx:if="{{missing}}" class="report-shell">
+ <view class="problem sheet"><view class="heading">未找到这份报告</view><view class="sub">请核对报告编号，或联系选房师获取最新版本。</view>
+ <button class="action fill" bindtap="goList">查看报告列表</button></view>
+</view>
+<view wx:elif="{{ready}}" class="report-shell detail">
+ <view class="mast">
+  <view class="mark"><view class="emblem"><view></view><view></view><view></view></view>土拨鼠 · 置业咨询</view>
+  <text class="digits">{{local?'本机专属':r.reportId}}</text>
+ </view>
+ <view class="cover">
+  <view class="skyline" aria-hidden="true"><view class="block side"></view><view class="block center"></view><view class="block front"></view></view>
+  <view class="cover-name">{{r.title}}</view>
+  <view class="question">{{r.question}}</view>
+  <view class="small">编制于 {{r.date}}　·　上海</view>
+ </view>
+ <view wx:if="{{!editing}}" class="family sheet">
+  <view class="fact" wx:for="{{r.family}}" wx:key="label">
+   <view class="small">{{item.label}}</view><view class="fact-title">{{item.value}}</view><view class="fact-note">{{item.detail}}</view>
+  </view>
+ </view>
+
+ <block wx:if="{{local}}"><include src="./local.wxml"/></block>
+ <block wx:else>
+ <view class="section-head"><view class="heading"><text>01</text>一页结论</view><view class="head-link" bindtap="toWeights">调整权重 ↓</view></view>
+ <view class="why">{{explain.reason}}</view>
+ <view wx:for="{{ranks}}" wx:key="id" class="sheet rank-card {{index===0?'leader':''}}" data-i="{{item.index}}" data-jump="yes" bindtap="chooseRoute" hover-class="pressed">
+  <view class="line">
+   <view class="rank-caption"><text class="role">{{item.label}}</text><text class="digits">RANK {{item.rank}}</text></view>
+   <view class="small">路线 {{item.id}}　›</view>
+  </view>
+  <view class="rank-main">
+   <view class="rank-copy"><view class="rank-title">{{item.title}}</view><text class="band">{{item.band}}</text></view>
+   <view class="points"><text class="digits">{{item.scoreText}}</text><text class="point-unit">分</text></view>
+  </view>
+  <view class="rank-summary">{{item.summary}}</view>
+  <view class="flag">{{item.alert}}</view>
+ </view>
+ <view class="sheet judgements">
+  <view class="mini-title">三个判断</view>
+  <view class="judgement" wx:for="{{r.judgments}}" wx:key="label">
+   <text class="ordinal digits">0{{index+1}}</text>
+   <view><view class="strong">{{item.label}}</view><view class="sub">{{item.value}}</view></view>
+  </view>
+ </view>
+
+ <view class="section-head" id="weights"><view class="heading"><text>02</text>权重评估</view><view class="head-link" bindtap="reset">恢复默认权重</view></view>
+ <view class="sheet pad">
+  <view class="scoreboard">
+   <view class="score" wx:for="{{ranks}}" wx:key="id"><view class="small">{{item.id}} · {{item.short}}</view>
+    <view class="digits">{{item.scoreText}}</view><text class="score-label">{{item.label}}</text>
+   </view>
+  </view>
+  <view class="note weight-note">{{weightSum?'按相对权重计算，拖动滑块可查看排序变化。':'权重均为 0，暂按默认权重排名。'}}</view>
+  <view wx:for="{{dimensions}}" wx:key="*this" class="dimension">
+   <view class="line"><text>{{item}}</text><text class="digits weight-number">{{weights[index]}}</text></view>
+   <slider class="weight-slider" min="0" max="100" step="1" value="{{weights[index]}}" data-i="{{index}}" bindchanging="weight" bindchange="weight" activeColor="#1B365D" backgroundColor="#EAE6DF" block-size="19" block-color="#1B365D" aria-label="{{item}}"/>
+  </view>
+  <view class="disclose" bindtap="toggleScores">{{showScores?'收起':'查看'}}各路线原始评分 {{showScores?'−':'＋'}}</view>
+  <block wx:if="{{showScores}}">
+   <view class="score-row"><text>方案假设 / 100</text><text wx:for="{{r.routes}}" wx:key="id">{{item.id}}</text></view>
+   <view class="score-row" wx:for="{{dimensions}}" wx:key="*this" wx:for-index="j">
+    <text>{{item}}</text><text wx:for="{{r.routes}}" wx:for-item="route" wx:key="id">{{route.scores[j]}}</text>
+   </view>
+  </block>
+  <view class="note">底分为咨询假设，按加权平均排序。高分代表更贴合偏好，不代表入学或收益承诺。</view>
+ </view>
+
+ <view class="section-head"><view class="heading"><text>03</text>两条路径算账</view></view>
+ <view class="sheet pad">
+  <view class="switcher">
+   <view wx:for="{{r.finance.buyRent}}" wx:key="id" class="{{index===option?'on':''}}" data-i="{{index}}" bindtap="setPlan">{{item.name}} {{item.price}} 万</view>
+  </view>
+  <view class="assumptions">挂户口 + 租好房　对比　{{r.finance.live.name}}一步自住</view>
+  <view class="adjust line">
+   <view>租房预算<text class="small"> 元/月</text></view>
+   <view class="counter">
+    <button data-step="-500" data-key="rent" bindtap="adjust" aria-label="租房预算减少500元">−</button>
+    <input type="number" class="digits" value="{{rent}}" bindinput="adjust" bindblur="adjust" data-key="rent" maxlength="5" aria-label="租房预算"/>
+    <button data-step="500" data-key="rent" bindtap="adjust" aria-label="租房预算增加500元">＋</button>
+   </view>
+  </view>
+  <view class="adjust line">
+   <view>收租预期<text class="small"> 元/月</text></view>
+   <view class="counter">
+    <button data-step="-500" data-key="income" bindtap="adjust" aria-label="收租预期减少500元">−</button>
+    <input type="number" class="digits" value="{{income}}" bindinput="adjust" bindblur="adjust" data-key="income" maxlength="5" aria-label="收租预期"/>
+    <button data-step="500" data-key="income" bindtap="adjust" aria-label="收租预期增加500元">＋</button>
+   </view>
+  </view>
+  <view class="limits">
+   <view>想保留的现金（万）<input class="limit-value digits" type="number" maxlength="5" value="{{reserve}}" data-key="reserve" bindinput="adjust" placeholder="选填"/></view>
+   <view>每月支出上限（元）<input class="limit-value digits" type="number" maxlength="5" value="{{monthlyCap}}" data-key="monthlyCap" bindinput="adjust" placeholder="选填"/></view>
+  </view>
+  <view class="ledger">
+   <view class="line"><text>方案与买入总价</text><text>每月净支出</text></view>
+   <view class="ledger-item" wx:for="{{audit.plans}}" wx:key="ref">
+    <view class="line strong"><text>{{item.plan.name}} · {{item.price}} 万</text><text class="digits">{{item.out}}</text></view>
+    <view class="note {{item.flags.length?'attention':''}}">{{item.tip}}</view>
+   </view>
+  </view>
+  <view class="eyebrow">{{audit.verdict}}</view>
+  <view class="note">税费与装修另计。金额为 0 或留空时不设限制。偏好分数不受预算筛选影响。</view>
+  <view class="balance">
+   <view>{{r.finance.buyRent[option].name}}与{{r.finance.live.name}}对比 · {{budget.direction}}</view>
+   <view class="balance-num"><text class="digits">{{budget.amount}}</text> 元</view>
+   <view class="balance-note">首付后，{{budget.reserveLabel}}多保留 {{budget.difference}} 万现金。</view>
+  </view>
+  <view class="stress">{{audit.breakEven}}{{audit.test}}</view>
+  <view class="table-hint">左滑查看差额（租购减自住）　→</view>
+  <view class="comparison">
+   <view class="keys">
+    <view class="cell table-head">对比项</view>
+    <view class="cell" wx:for="{{budget.lines}}" wx:key="label">{{item.label}}</view>
+   </view>
+   <scroll-view class="numbers" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="pairs">
+     <view class="cell table-head"><text>挂户口 + 租房</text><text>一步自住</text><text>两者差额</text></view>
+     <view class="cell digits" wx:for="{{budget.lines}}" wx:key="label"><text>{{item.first}}</text><text>{{item.second}}</text><text>{{item.diff}}</text></view>
+    </view>
+   </scroll-view>
+  </view>
+  <view class="note calc-note">按 {{r.finance.years}} 年等额本息试算，假设公积金年利率 {{r.finance.fundRate}}%，商贷 {{r.finance.bankRate}}%。负数表示净流出。5 年净支出为 60 期月供加租金支出、减租金收入，不含首付、税费、装修、空置和房价变化。贷款以审批为准。</view>
+ </view>
+
+ <view class="section-head" id="routes"><view class="heading"><text>04</text>路线与入学条件</view></view>
+ <view class="sheet pad">
+  <view class="switcher routes">
+   <view wx:for="{{r.routes}}" wx:key="id" data-i="{{index}}" bindtap="chooseRoute" class="{{active===index?'on':''}}">{{item.id}} {{item.short}}</view>
+  </view>
+  <view class="mini-title school">{{r.routes[active].school}}</view>
+  <view class="field"><text>学校梯队</text><view>{{r.routes[active].tier}}</view></view>
+  <view class="field"><text>市重率</text><view>{{r.routes[active].rate}}</view></view>
+  <view class="field"><text>入户年限</text><view>{{r.routes[active].residence}}</view></view>
+  <view class="field"><text>五年一户</text><view>{{r.routes[active].quota}}</view></view>
+  <view class="field"><text>优势</text><view>{{r.routes[active].pro}}</view></view>
+  <view class="field"><text>需权衡</text><view>{{r.routes[active].con}}</view></view>
+  <view class="strong tag-title">候选小区 · 点进详情核对门牌</view>
+  <view class="tags"><view class="chip" wx:for="{{r.routes[active].communities}}" wx:key="name" data-name="{{item.name}}" bindtap="openCommunity">{{item.name}}　›</view></view>
+  <view class="note">按入学当年的产证门牌、实际居住和招生细则核实。入户时间为规划假设。</view>
+  <view wx:if="{{docs.length}}" class="doc-list">
+   <view class="small">浦东教育局 · 2026 年　点按复制原文链接</view>
+   <view class="line"><text wx:for="{{docs}}" wx:key="url" bindtap="copyPolicy" data-i="{{index}}">{{item.label}} ↗</text></view>
+  </view>
+ </view>
+
+ <view class="section-head"><view class="heading"><text>05</text>逐套核验与带看</view><view class="head-link" bindtap="loadReferences">更新参考价</view></view>
+ <view class="note pool-note">未核验的挂牌为示例。可逐套记录实报价格和两人通勤。近 3 月参考为 {{periodStart}} 至 {{r.date}} 的同小区已核验成交套均总价，最多取最近 30 个观测日。户型和面积可能不同。</view>
+ <view class="sheet home" wx:for="{{homes}}" wx:key="id">
+  <view class="line">
+   <view class="mini-title" data-name="{{item.name}}" bindtap="openCommunity">{{item.name}} ›</view>
+   <text class="route-id">路线 {{item.route}}</text>
+  </view>
+  <view class="sub">{{item.area}} · {{item.layout}} · {{item.verifiedOn?'核验于 '+item.verifiedOn:'在售待核实'}}</view>
+  <view class="home-prices">
+   <view><view class="small">挂牌价{{item.verifiedOn?'':'（示例）'}}</view><view class="quote"><text class="digits">{{item.price}}</text> 万</view></view>
+   <view><view class="small">近 3 月真实成交参考价</view><view class="quoted {{item.count?'has-price digits':''}}">{{item.priceText}}</view><view class="small" wx:if="{{item.sample}}">{{item.sample}}</view></view>
+  </view>
+  <view class="door-check">
+   <view class="line"><text class="eyebrow">{{visits[index].verification}}</text><text class="small">{{visits[index].status}}</text></view>
+   <view class="sub">{{visits[index].fact}}</view>
+   <view class="ask">{{visits[index].ask}}</view>
+   <text class="head-link" data-i="{{index}}" bindtap="copyRequest">复制核验问题</text>
+  </view>
+  <view wx:if="{{visitId===item.id}}" class="log-entry">
+   <view class="limits">
+    <view>实报（万）<input type="digit" class="limit-value" placeholder="待核实" maxlength="8" value="{{visits[index].quote}}" bindinput="updateVisit" data-i="{{index}}" data-key="quote"/></view>
+    <view>甲通勤（分）<input type="number" class="limit-value" maxlength="3" placeholder="单程" value="{{visits[index].first}}" bindinput="updateVisit" data-i="{{index}}" data-key="first"/></view>
+    <view>乙通勤（分）<input type="number" class="limit-value" maxlength="3" placeholder="单程" value="{{visits[index].second}}" bindinput="updateVisit" data-i="{{index}}" data-key="second"/></view>
+   </view>
+   <view class="switcher"><view wx:for="{{outcomes}}" wx:for-item="choice" wx:for-index="n" wx:key="*this" class="{{visits[index].status===choice?'on':''}}" data-i="{{index}}" data-key="status" data-status="{{choice}}" bindtap="updateVisit">{{choice}}</view></view>
+   <view class="note">本机自动保存。记录两人从实际住处到单位的早高峰单程时间。实报仅作记录，不改动方案试算。</view>
+  </view>
+  <view class="line home-buttons">
+   <button class="action outline visit-button" data-id="{{item.id}}" bindtap="showVisit">{{visitId===item.id?'收起记录':'带看记录'}}</button>
+   <button class="action fill" data-home="{{item.id}}" bindtap="openBooking">预约看这套</button>
+  </view>
+ </view>
+
+ </block>
+ <block wx:if="{{!editing}}">
+ <view class="section-head"><view class="heading"><text>06</text>看房核验清单</view><text class="progress-text digits">{{checked}} / {{checks.length}}</text></view>
+ <view class="sheet pad checks">
+  <view class="track"><view style="width:{{100*checked/checks.length}}%"></view></view>
+  <view class="check-row {{item.done?'done':''}}" wx:for="{{checks}}" wx:key="key" data-key="{{item.key}}" bindtap="toggle" role="checkbox" aria-checked="{{item.done}}">
+   <view class="tick">{{item.done?'✓':''}}</view><text>{{item.label}}</text>
+  </view>
+ </view>
+ <view class="footer-note">勾选仅保存在本机。发送前请核对金额和收件人。</view>
+ </block>
+ <view class="dock" wx:if="{{local}}">
+  <button class="action outline" bindtap="cancelEdit" wx:if="{{editing}}">取消</button>
+  <button class="action outline edit-local" bindtap="editLocal" wx:else>编辑资料</button>
+  <button class="action fill save-local" bindtap="saveLocal" wx:if="{{editing}}">保存并生成报告</button>
+  <button class="action fill export-local" bindtap="exportLocal" loading="{{pdfBusy}}" wx:else>导出水印 PDF</button>
+ </view>
+ <view class="dock" wx:else>
+  <button wx:if="{{nativeShare}}" class="action outline" open-type="share">转发给家人</button>
+  <button wx:else class="action outline make-poster" bindtap="shareImage">分享与导出</button>
+  <button class="action fill" bindtap="openBooking">预约路线 {{r.routes[active].id}} · 联系选房师</button>
+ </view>
+ <canvas type="2d" class="poster-canvas" id="decisionPoster"/>
+ <canvas type="2d" class="poster-canvas" id="pdfCanvas"/>
+ <block wx:if="{{exporting}}">
+  <view class="dim" catchtouchmove="preventScroll" bindtap="closeExport"></view>
+  <view class="booking export-panel">
+   <view class="line"><view class="mini-title">分享与导出</view><view class="head-link close-export" bindtap="closeExport">关闭</view></view>
+   <view class="note export-hint">水印 PDF 包含当前资金试算和门牌核验建议。姓名、编号和勾选状态不导出。</view>
+   <scroll-view scroll-y class="poster-scroll">
+    <view wx:if="{{imageError||copyError}}" class="export-fallback">
+     <view class="eyebrow">{{copyError?'请长按下方文字复制':'图片生成失败，可直接复制摘要'}}</view>
+     <text user-select="{{true}}">{{exportText}}</text>
+    </view>
+    <image wx:elif="{{poster}}" class="poster-image" mode="widthFix" src="{{poster}}" bindtap="previewPoster" show-menu-by-longpress="{{true}}"/>
+    <view wx:else class="export-wait">正在生成分享图…</view>
+   </scroll-view>
+   <view wx:if="{{saveError}}" class="note export-warning">未保存。可点开图片长按操作，或复制摘要发送。</view>
+   <view wx:elif="{{poster}}" class="note">点击查看大图，或保存后从微信聊天的相册发送。</view>
+   <view class="line export-choice">PDF 附带实报、通勤与复看意向<switch color="#1B365D" checked="{{includeVisits}}" bindchange="toggleVisits"/></view>
+   <button class="action fill pdf-export" bindtap="exportPdf" loading="{{pdfBusy}}" disabled="{{pdfBusy}}">{{pdfBusy?'正在生成 PDF…':'导出带水印 PDF'}}</button>
+   <view class="line book-actions">
+    <button class="action outline copy-summary" bindtap="copySummary">复制文字摘要</button>
+    <button class="action fill save-poster" wx:if="{{poster}}" loading="{{saving}}" disabled="{{saving}}" bindtap="savePoster">保存到相册</button>
+   </view>
+  </view>
+ </block>
+ <block wx:if="{{booking}}">
+  <view class="dim" catchtouchmove="preventScroll" bindtap="closeBooking"></view>
+  <view class="booking">
+   <view class="line"><view class="mini-title">预约 · 路线 {{booking.route}}</view><view class="head-link" bindtap="closeBooking">关闭</view></view>
+   <view class="booking-title">{{booking.title}}</view>
+   <text class="booking-copy" user-select="{{true}}">{{booking.text}}</text>
+   <view class="note">将预约文字发给选房师，收到回复后确认时间。</view>
+   <view class="line book-actions">
+    <button class="action outline" bindtap="copyBooking">复制预约文字</button>
+    <button wx:if="{{booking.phone}}" class="action fill" bindtap="callAdvisor">致电选房师</button>
+    <button wx:else class="action fill" open-type="contact" show-message-card="{{true}}" send-message-title="{{booking.title}}" send-message-path="{{path}}">联系选房师</button>
+   </view>
+  </view>
+ </block>
+</view>

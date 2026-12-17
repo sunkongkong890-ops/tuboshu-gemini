@@ -1,0 +1,33 @@
+<view class="sheet pad local-summary">
+ <view class="line"><text class="mini-title">{{editing?'核对客户资料':'本机报告 · 已填写 '+identified+' / 9 项'}}</text><text class="head-link" bindtap="original">打开原件 ›</text></view>
+ <view class="note">{{!r.source.hasText?'未提取到可用文字。可粘贴原文或手动填写，扫描件需先识别文字。':'请核对姓名、预算及小区。候选项可能含原文举例，未确认的项目请留空。'}}</view>
+ <block wx:if="{{editing}}">
+  <view wx:if="{{r.source.sample}}" class="head-link" bindtap="showSource">{{sourceOpen?'收起':'查看'}}原文摘录</view>
+  <text wx:if="{{sourceOpen}}" selectable class="note local-text">{{r.source.sample}}</text>
+  <textarea class="local-input" auto-height maxlength="12000" placeholder="可粘贴多行文字，例如：预算：800万，家庭结构：三口之家" value="{{paste}}" bindinput="pasteInput"/>
+  <button class="action outline" bindtap="applyPaste">从文字补充空白项</button>
+  <view class="local-field" wx:for="{{localFields}}" wx:key="key">
+   <view class="eyebrow">{{item.label}}</view>
+   <textarea auto-height class="local-input" maxlength="650" value="{{item.value}}" data-i="{{index}}" bindinput="updateField" placeholder="{{item.key==='budget'||item.key==='cash'?'按万元填写，如 500万':item.key==='routes'?'按优先顺序填写，多个板块用顿号分隔':'待补充'}}"/>
+  </view>
+ </block>
+</view>
+<block wx:if="{{!editing}}">
+ <view wx:for="{{r.sections}}" wx:key="index">
+  <view class="section-head"><view class="heading"><text>0{{index+1}}</text>{{item[0]}}</view></view>
+  <view class="sheet pad local-text">{{item[1]}}</view>
+ </view>
+ <view class="section-head"><view class="heading"><text>05</text>路线权衡</view></view>
+ <view class="sheet pad">
+  <view class="note">{{r.routes.length?'取前 5 个候选板块或小区。按 0–100 分填写各项评价，填齐后按权重排序。':'在编辑中填入候选路线或小区即可对比。'}}</view>
+  <view wx:for="{{ranks}}" wx:key="id" class="line local-field"><text>{{item.label}} · {{item.title}}</text><text class="eyebrow">{{item.scoreText}} 分</text></view>
+  <block wx:if="{{r.routes.length}}">
+   <view wx:for="{{r.routes}}" wx:key="id" class="local-field">{{item.id}}　{{item.title}}</view>
+   <view wx:for="{{dimensions}}" wx:for-index="j" wx:key="*this" class="local-field">
+    <view class="line"><text>{{item}}</text><text class="small">权重 {{weights[j]}}</text></view>
+    <slider min="0" max="100" value="{{weights[j]}}" data-i="{{j}}" bindchange="weightLocal" activeColor="#1B365D" block-size="18"/>
+    <view class="line"><view class="local-score" wx:for="{{r.routes}}" wx:for-index="i" wx:for-item="t" wx:key="id">{{t.id}}<input type="number" maxlength="3" data-i="{{i}}" data-j="{{j}}" value="{{t.scores[j]===null?'':t.scores[j]}}" bindblur="scoreLocal" placeholder="评分"/></view></view>
+   </view>
+  </block>
+ </view>
+</block>
